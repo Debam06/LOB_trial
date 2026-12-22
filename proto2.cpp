@@ -30,6 +30,7 @@ class OrderBook
 
 public:
     void AddOrder(OrderId orderId, Side side, Price price, Volume volume);
+    void ModifyOrder(OrderId orderId, Side side, Volume volume);
 };
 
 void OrderBook::AddOrder(OrderId orderId, Side side, Price price, Volume volume)
@@ -38,4 +39,39 @@ void OrderBook::AddOrder(OrderId orderId, Side side, Price price, Volume volume)
 
     list<Order>& level = (side == Side::Bid) ? bids[price] : asks[price];
     level.push_back({orderId, side, price, volume});
+}
+
+void OrderBook::ModifyOrder(OrderId orderId, Side side, Volume volume)
+{
+    if (volume <= 0) return;
+
+    if (side == Side::Bid)
+    {
+        for (auto& [price, level] : bids)
+        {
+            for (Order& order : level) 
+            {
+                if (order.orderId == orderId)
+                {
+                    order.volume = volume;
+                    return;
+                }
+            }
+        }
+    }
+
+    else
+    {
+        for (auto& [price, level] : asks)
+        {
+            for (Order& order : level) 
+            {
+                if (order.orderId == orderId)
+                {
+                    order.volume = volume;
+                    return;
+                }
+            }
+        }
+    }
 }
